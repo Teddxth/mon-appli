@@ -75,7 +75,7 @@ function preparer(s){
   s=s.replace('<body>\n','<body>\n<div class="etat"></div>\n');
   s=s.replace('/* ============ Démarrage ============ */\n','/* ============ Démarrage ============ */\nif(!cleApi())demanderCle(false);\n');
   return s}
-function afficher(html){var h=preparer(html);document.open();document.write(h);document.close()}
+function afficher(html){var h=preparer(html);var go=function(){document.open();document.write(h);document.close()};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()}
 function telecharger(){return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:lire("cleApi"),f:"sourceIndex",a:[]})}).then(function(r){return r.json()})}
 function formulaire(msg){var m=document.getElementById("m");m.innerHTML='<h1>Mon appli</h1><p>'+msg+'</p><input id="c" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code d\'accès"><button id="ok">Valider</button>';
   document.getElementById("ok").onclick=function(){var v=document.getElementById("c").value.trim();if(!v)return;ecrire("cleApi",v);demarrer()}}

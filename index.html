@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mon appli">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1424" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Mon appli</title>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,sans-serif;background:#f4f6fb;color:#18213f}
+@media (prefers-color-scheme:dark){body{background:#0f1424;color:#eef1fb}}
+#m{max-width:420px;margin:0 auto;padding:calc(30vh + env(safe-area-inset-top)) 24px 0;text-align:center}
+#m h1{font-size:28px;margin:0 0 8px}#m p{color:#6b7392;margin:0 0 16px}
+#m input{display:block;width:100%;box-sizing:border-box;padding:13px 14px;border-radius:12px;border:1px solid #c9cfe0;font-size:17px;margin-bottom:12px}
+#m button{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-weight:700;font-size:17px;background:#2346d8;color:#fff}
+</style>
+</head>
+<body>
+<div id="m"><p>Chargement…</p></div>
+<template id="tHead"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mon appli">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1424" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Mon appli</title>
+</template>
+<template id="tCss">/* Appli installée : zone de la barre d'état */
+.vue{padding-top:calc(20px + env(safe-area-inset-top))}
+.stete{top:env(safe-area-inset-top)}
+.toast{top:calc(14px + env(safe-area-inset-top))}
+.etat{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--paper);z-index:9}
+.cle{position:fixed;inset:0;z-index:70;background:var(--paper);display:flex;flex-direction:column;justify-content:center;padding:24px;gap:14px;max-width:520px;margin:0 auto}
+.cle h2{font-size:28px;margin:0;font-weight:800}
+.cle p{margin:0;color:var(--muted)}
+html{-webkit-user-select:none;user-select:none}input,textarea{-webkit-user-select:text;user-select:text}
+</template>
+<textarea id="tShim" hidden><script>
+/* Liaison avec le script Google (remplace google.script.run) */
+var API_URL="https://script.google.com/macros/s/AKfycby5AhWFMy5d4JViye3hpRBwP1M8qUoJwC3BSGvQZh-mtagtOyZ1u5SImYh1DMPkBw8hoA/exec";
+function cleApi(){try{return localStorage.getItem("cleApi")||""}catch(e){return ""}}
+function demanderCle(erreur){if(document.getElementById("ecranCle"))return;var d=document.createElement("div");d.className="cle";d.id="ecranCle";
+  d.innerHTML='<h2>Mon appli</h2><p>'+(erreur?"Code incorrect. ":"")+'Entre ton code d\'accès (une seule fois sur cet appareil).</p><input class="champ" id="cleIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code d\'accès"><button class="gros" id="cleOk">Valider</button>';
+  document.body.appendChild(d);document.getElementById("cleOk").onclick=function(){var v=document.getElementById("cleIn").value.trim();if(!v)return;try{localStorage.setItem("cleApi",v)}catch(e){}location.reload()}}
+var google={script:{}};
+Object.defineProperty(google.script,"run",{get:function(){var ok=null,ko=null,p;p=new Proxy({},{get:function(t,nom){
+  if(nom==="withSuccessHandler")return function(f){ok=f;return p};
+  if(nom==="withFailureHandler")return function(f){ko=f;return p};
+  return function(){var args=Array.prototype.slice.call(arguments);
+    fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:cleApi(),f:nom,a:args}),redirect:"follow"})
+    .then(function(r){return r.json()})
+    .then(function(d){if(d.ok){if(ok)ok(d.r)}else{if(/Code d'accès/.test(d.e))demanderCle(!!cleApi());if(ko)ko(new Error(d.e))}})
+    .catch(function(){if(ko)ko(new Error("pas de connexion"))})}}});return p}});
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script>
+</textarea>
+<script>
+/* Lanceur : récupère l'interface depuis le script Google (code d'accès requis) */
+var API_URL="https://script.google.com/macros/s/AKfycby5AhWFMy5d4JViye3hpRBwP1M8qUoJwC3BSGvQZh-mtagtOyZ1u5SImYh1DMPkBw8hoA/exec";
+function lire(k){try{return localStorage.getItem(k)||""}catch(e){return ""}}
+function ecrire(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function preparer(s){
+  s=s.replace('<base target="_top">\n<meta charset="utf-8">\n','<meta charset="utf-8">\n'+document.getElementById("tHead").innerHTML);
+  s=s.replace('@media (prefers-reduced-motion:reduce)',document.getElementById("tCss").innerHTML+'@media (prefers-reduced-motion:reduce)');
+  s=s.replace('</head>',document.getElementById("tShim").value+'</head>');
+  s=s.replace('<body>\n','<body>\n<div class="etat"></div>\n');
+  s=s.replace('/* ============ Démarrage ============ */\n','/* ============ Démarrage ============ */\nif(!cleApi())demanderCle(false);\n');
+  return s}
+function afficher(html){document.open();document.write(preparer(html));document.close()}
+function telecharger(){return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({k:lire("cleApi"),f:"sourceIndex",a:[]})}).then(function(r){return r.json()})}
+function formulaire(msg){var m=document.getElementById("m");m.innerHTML='<h1>Mon appli</h1><p>'+msg+'</p><input id="c" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code d\'accès"><button id="ok">Valider</button>';
+  document.getElementById("ok").onclick=function(){var v=document.getElementById("c").value.trim();if(!v)return;ecrire("cleApi",v);demarrer()}}
+function demarrer(){
+  if(!lire("cleApi")){formulaire("Entre ton code d'accès (une seule fois sur cet appareil).");return}
+  var cache=lire("interface");
+  if(cache){telecharger().then(function(d){if(d.ok)ecrire("interface",d.r)}).catch(function(){});afficher(cache);return}
+  telecharger().then(function(d){if(d.ok){ecrire("interface",d.r);afficher(d.r)}else formulaire("Code incorrect, réessaie.")})
+  .catch(function(){document.getElementById("m").innerHTML="<p>Pas de connexion. Réessaie quand tu as du réseau.</p>"})}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+demarrer();
+</script>
+</body>
+</html>
